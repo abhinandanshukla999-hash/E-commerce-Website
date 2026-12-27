@@ -1,5 +1,7 @@
 const User = require('../Modules/register');
-const bcrypt = require('bcrypt')
+const bcrypt = require('bcrypt');
+const {setUser}=require('../Services/auth')
+const {v4:uuid}=require('uuid');
 
 const registerUser = async (req, res) => {
     try{
@@ -74,6 +76,12 @@ const login = async (req, res) => {
                 message: "Email or password is wrong"
             })
         }
+        const sessionId=uuid();
+        setUser(user,sessionId);
+
+        res.cookie("sessionID",sessionId);
+
+
 
         return res.status(200).json({
             success: true,
@@ -86,7 +94,7 @@ const login = async (req, res) => {
         return res.status(500).json({
             success:false,
             message:"Internal Server Error",
-            error,error
+            error:error.message
         })
     }
 

@@ -15,6 +15,26 @@ const registerSchema =
         password: {
             type:String,
             required:true
+        },
+        profilepic:{
+            type:String
+        },
+        address:{
+            street:{
+                type:String
+            },
+            village_town:{
+                type:String
+            },
+            city:{
+                type:String
+            },
+            State:{
+                type:String
+            }
+        },
+        phone:{
+            type:String
         }
     },{timestamps:true});
 

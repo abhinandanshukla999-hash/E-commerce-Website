@@ -1,8 +1,10 @@
+const { configDotenv } = require('dotenv');
 const mongoose = require('mongoose');
+require('dotenv').config();
 
 const connectDb = async () => {
     try {
-        await mongoose.connect('mongodb://127.0.0.1:27017/UniCart')
+        await mongoose.connect(process.env.DB_URL)
         .then(() => console.log('DB connection successfull.'));
     }
     catch (error) {
