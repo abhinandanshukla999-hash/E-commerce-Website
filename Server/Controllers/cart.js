@@ -1,4 +1,3 @@
-
 const Cart = require("../Modules/cart");
 const Product = require("../Modules/buyProduct");
 
@@ -15,15 +14,15 @@ const addToCart = async (req, res) => {
       });
     }
 
-    // Check whether product exists
-    const product = await Product.findById(productId);
+    // // Check whether product exists
+    // const product = await Product.findById(productId);
 
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: "Product not found",
-      });
-    }
+    // if (!product) {
+    //   return res.status(404).json({
+    //     success: false,
+    //     message: "Product not found",
+    //   });
+    // }
 
     // Find user's cart
     let cart = await Cart.findOne({ userId });
@@ -36,11 +35,12 @@ const addToCart = async (req, res) => {
       });
     }
 
-    // Check whether product already exists in cart
+    // Check whether product already exists in cart if exists add 1 in the qty
+    // findIndex searches for the array and returns the matching index or product here
     const itemIndex = cart.items.findIndex(
       (item) => item.productId.toString() === productId
     );
-
+// adding +1 in the quantity of the existing product qty
     if (itemIndex > -1) {
       cart.items[itemIndex].quantity += quantity;
     } else {
@@ -51,7 +51,7 @@ const addToCart = async (req, res) => {
       });
     }
 
-    // Calculate total price
+    // Calculate total price where initial is 0
     cart.totalPrice = cart.items.reduce(
       (total, item) => total + item.price * item.quantity,
       0
