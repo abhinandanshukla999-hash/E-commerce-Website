@@ -3,8 +3,12 @@ const {connectDb}=require('./Config/db');
 const {router}=require('./Routes/router')
 const cors=require('cors');
 require('dotenv').config();
+const {}=require('cookie-parser');
+const cookieParser = require('cookie-parser');
+ 
 
 connectDb();
+ 
 
 const app=express();
 //middlewares
@@ -14,6 +18,7 @@ app.use(cors({
 }));
 app.use(express.urlencoded({extended:true}))
 app.use(express.json());
+app.use(cookieParser())
 
 app.use('/',router);
 app.get('/user',(req,res)=>{

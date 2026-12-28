@@ -1,12 +1,17 @@
 const express=require('express');
 const router=express.Router();
 const {login,registerUser}=require('../Controllers/register');
-const {addToCart,getCart}=require('../Controllers/cart');
+ const {authMiddleware}=require('../Middlewares/auth')
+const {addToCart,getCart,updateCart,removeFromCart}=require('../Controllers/cart')
 
 
 router.post('/register',registerUser);
 router.post('/login',login);
-router.post('/user/addToCart',addToCart);
-router.get('/user/getCart',getCart);
+ 
+router.get('/user/getCart',authMiddleware,getCart);
+router.delete('/user/remove:productId',authMiddleware,removeFromCart);
+router.put('/user/update/:productId',authMiddleware,updateCart);
+router.post('/user/addProduct',authMiddleware,addToCart);
+
 
 module.exports={router};

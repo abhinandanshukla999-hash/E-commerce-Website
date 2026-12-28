@@ -1,8 +1,8 @@
 const {setUser,getUser}=require('../Services/auth');
 
-function restrictBuy(req,res,next){
+function authMiddleware(req,res,next){
 
-    const userId=req.cookie?.uid;
+    const userId=req.cookies?.sessionID;
 
     if(!userId){
         return res.status(403).json({
@@ -11,11 +11,12 @@ function restrictBuy(req,res,next){
         })
     };
 
-    
-    const user=getUser(userId)
+    console.log(userId)
+    const user=getUser(userId);
+    console.log(user)
 
     if(!user){
-        return res.status(403).json({
+        return res.status(401).json({
             success:false,
             message:"Login again"
         })
@@ -25,4 +26,4 @@ function restrictBuy(req,res,next){
 
 
 }
-module.exports={restrictBuy};
+module.exports={authMiddleware};

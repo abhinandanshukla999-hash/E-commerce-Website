@@ -1,7 +1,7 @@
 const Cart = require("../Modules/cart");
 const Product = require("../Modules/buyProduct");
 
-// 1. ADD PRODUCT TO CART
+// ADD PRODUCT TO CART
 const addToCart = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -74,7 +74,7 @@ const addToCart = async (req, res) => {
 };
 
 
-// 2. GET USER CART
+//  GET USER CART
 const getCart = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -103,7 +103,7 @@ const getCart = async (req, res) => {
 };
 
 
-// 3. UPDATE PRODUCT QUANTITY
+// UPDATE PRODUCT QUANTITY
 const updateCart = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -161,7 +161,7 @@ const updateCart = async (req, res) => {
 };
 
 
-// 4. REMOVE PRODUCT FROM CART
+//  REMOVE PRODUCT FROM CART
 const removeFromCart = async (req, res) => {
   try {
     const userId = req.user.id;
