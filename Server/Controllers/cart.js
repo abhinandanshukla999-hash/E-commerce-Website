@@ -4,7 +4,7 @@ const Product = require("../Modules/buyProduct");
 // ADD PRODUCT TO CART
 const addToCart = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user._id;
     const { productId, quantity = 1 } = req.body;
 
     if (!productId || !Number.isInteger(quantity) || quantity < 1) {
@@ -51,7 +51,7 @@ const addToCart = async (req, res) => {
       });
     }
 
-    // Calculate total price where initial is 0
+    // Calculate total price  
     cart.totalPrice = cart.items.reduce(
       (total, item) => total + item.price * item.quantity,
       0
@@ -77,7 +77,8 @@ const addToCart = async (req, res) => {
 //  GET USER CART
 const getCart = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user._id;
+    
 
     const cart = await Cart.findOne({ userId })
       .populate("items.productId");
@@ -106,7 +107,7 @@ const getCart = async (req, res) => {
 // UPDATE PRODUCT QUANTITY
 const updateCart = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user._id;
     const { productId } = req.params;
     const { quantity } = req.body;
 
@@ -164,7 +165,7 @@ const updateCart = async (req, res) => {
 //  REMOVE PRODUCT FROM CART
 const removeFromCart = async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user._id;
     const { productId } = req.params;
 
     const cart = await Cart.findOne({ userId });

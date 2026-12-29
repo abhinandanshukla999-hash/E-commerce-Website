@@ -112,27 +112,28 @@ const login = async (req, res) => {
 
 
 // delete user 
-const deleteUser=async(req,res)=>{
-    try{
-    const userId=req.user.id;
+const deleteUser = async (req, res) => {
+    try {
+        const userId = req.user._id;
 
-    if(!userId){
-        return res.status(404).json({
-            success:false,
-            message:"UserId is not valid"
+        if (!userId) {
+            return res.status(404).json({
+                success: false,
+                message: "UserId is not valid"
+            })
+        }
+
+        const user = await User.deleteOne({_id: userId });
+
+        return res.status(200).json({
+            success: true,
+            messsage: "User deleted successfully"
         })
     }
-
-    const user=await User.deleteOne({userId});
-
-    return res.status(200).json({
-        success:true,
-        messsage:"User deleted successfully"
-    })}
-    catch(error){
+    catch (error) {
         return res.status(500).json({
-            success:false,
-            message:"Something went wrong"
+            success: false,
+            message: "Something went wrong"
         })
     }
 }
@@ -140,24 +141,57 @@ const deleteUser=async(req,res)=>{
 
 
 // update user
-const updateUser=async (req,res)=>{
-    const user=req.user.id;
-    if(!user){
-        return res.status(401).json({
-            success:false,
-            message:"User not found"
-        })
-    }
+const updateUser = async (req, res) => {
+    try {
+        const user = req.user._id;
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "User not found"
+            })
+        }
 
-    const userdata=await User.findOne({user});
-    if(!userdata){
-        return res.status(401).json({
+        const userdata = await User.findOne({ user });
+        if (!userdata) {
+            return res.status(401).json({
+                success: false,
+                message: "User not found"
+            })
+        }
+        const { name, email, img, dob, address } = req.body;
+
+        const data = await userdata.updateMany({
+            username: name,
+            email: email,
+            profilepic: img,
+            address: {
+                street: address.street,
+                village_town: address.village_town,
+                city: address.city,
+                state: address.state
+            },
+            dob: dob
+        })
+        if (data) {
+            return res.status(201).json({
+                success: true,
+                message: "Data updated successfully"
+            })
+        }
+        else {
+            return res.status(400).json({
+                success: false,
+                message: "Something went wrong"
+            })
+        }
+    }
+    catch(error){
+        return res.status(500).json({
             success:false,
-            message:"User not found"
+            message:"Internal server error"
         })
     }
-    const {name , email, img, dob, address}=req.body;
 }
 
 
-module.exports = { login, registerUser };
+module.exports = { login, registerUser,updateUser,deleteUser };
