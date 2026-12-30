@@ -2,7 +2,7 @@ const User = require("../Modules/register");
 const Cart = require("../Modules/cart");
 const bcrypt = require("bcrypt");
 const { setUser, deleteSession } = require("../Services/auth");
-const { v4: uuid } = require("uuid");
+const { randomUUID } = require("crypto");
 
 const getCookieOptions = () => {
   const isProd = process.env.NODE_ENV === "production";
@@ -60,7 +60,7 @@ const registerUser = async (req, res) => {
       password: hashPassword,
     });
 
-    const sessionId = uuid();
+    const sessionId = randomUUID();
     setUser(sessionId, user);
     res.cookie("sessionID", sessionId, getCookieOptions());
 
@@ -107,7 +107,7 @@ const login = async (req, res) => {
       });
     }
 
-    const sessionId = uuid();
+    const sessionId = randomUUID();
     setUser(sessionId, user);
     res.cookie("sessionID", sessionId, getCookieOptions());
 

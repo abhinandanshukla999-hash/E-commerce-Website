@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: ecommerce-backend
+    runtime: node
+    rootDir: Server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_URL
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+
+  - type: web
+    name: ecommerce-frontend
+    runtime: static
+    rootDir: e-commerce-web
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
