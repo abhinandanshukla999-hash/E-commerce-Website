@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+Server/node_modules/
+e-commerce-web/node_modules/
+
+# Build outputs
+e-commerce-web/dist/
+e-commerce-web/dist-ssr/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+Server/.env
+Server/.env.*
+!Server/.env.example
+e-commerce-web/.env
+e-commerce-web/.env.*
+!e-commerce-web/.env.example
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

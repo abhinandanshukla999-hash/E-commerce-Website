@@ -1,29 +1,49 @@
-const {setUser,getUser}=require('../Services/auth');
+const { getUser } = require("../Services/auth");
+const User = require("../Modules/register");
 
-function authMiddleware(req,res,next){
+const DEFAULT_USER_EMAIL = "guest@local.store";
 
-    const userId=req.cookies?.sessionID;
-
-    if(!userId){
-        return res.status(403).json({
-            success:false,
-            message:"Login first to perform such action"
-        })
-    };
-
-    console.log(userId)
-    const user=getUser(userId);
-    console.log(user)
-
-    if(!user){
-        return res.status(401).json({
-            success:false,
-            message:"Login again"
-        })
-    }
-    req.user=user;
-    next();
-
-
+async function getDefaultUser() {
+  let user = await User.findOne({ email: DEFAULT_USER_EMAIL });
+  if (!user) {
+    user = await User.create({
+      username: "Customer",
+      email: DEFAULT_USER_EMAIL,
+      password: "-",
+      phone: "",
+      address: {
+        street: "",
+        village_town: "",
+        city: "",
+        State: "",
+      },
+    });
+  }
+  return user;
 }
-module.exports={authMiddleware};
+
+async function authMiddleware(req, res, next) {
+  try {
+    const sessionId = req.cookies?.sessionID;
+    const sessionUser = sessionId ? getUser(sessionId) : null;
+
+    if (sessionUser?._id) {
+      const dbUser = await User.findById(sessionUser._id);
+      if (dbUser) {
+        req.user = dbUser;
+        return next();
+      }
+    }
+
+    req.user = await getDefaultUser();
+    return next();
+  } catch (error) {
+    console.error("Auth middleware error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load user session",
+    });
+  }
+}
+
+module.exports = { authMiddleware };

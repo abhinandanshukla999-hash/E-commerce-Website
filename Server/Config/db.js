@@ -1,16 +1,13 @@
-const { configDotenv } = require('dotenv');
-const mongoose = require('mongoose');
-require('dotenv').config();
+const mongoose = require("mongoose");
 
 const connectDb = async () => {
-    try {
-        await mongoose.connect(process.env.DB_URL)
-        .then(() => console.log('DB connection successfull.'));
-    }
-    catch (error) {
-        console.log('Something error occured ', error)
-    }
+  const dbUrl = process.env.DB_URL;
+  if (!dbUrl) {
+    throw new Error("DB_URL environment variable is not defined");
+  }
 
-}
+  await mongoose.connect(dbUrl);
+  console.log("DB connection successful.");
+};
 
 module.exports = { connectDb };
