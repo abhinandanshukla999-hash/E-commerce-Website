@@ -53,12 +53,9 @@ export default function Profile() {
 
         const user = response.data.user || response.data;
 
-        const isDefaultAccount =
-          user.email === "guest@local.store" || user.name === "Guest User";
-
         setForm({
-          name: isDefaultAccount ? "" : user.name || "",
-          email: isDefaultAccount ? "" : user.email || "",
+          name: user.name || "",
+          email: user.email || "",
           phone: user.phone || "",
           address: user.address || "",
           city: user.city || "",
@@ -70,6 +67,11 @@ export default function Profile() {
         setProfileImage(user.profilePicture || "");
 
       } catch (err) {
+        if (err.response?.status === 401 || err.response?.status === 403) {
+          navigate("/login", { replace: true, state: { from: "/profile" } });
+          return;
+        }
+
         console.error("Profile fetch error:", err);
 
         setError(
@@ -83,7 +85,7 @@ export default function Profile() {
     };
 
     fetchProfile();
-  }, []);
+  }, [navigate]);
 
   // INPUT CHANGE
   const handleChange = (e) => {
@@ -160,6 +162,11 @@ export default function Profile() {
       );
 
     } catch (err) {
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        navigate("/login", { replace: true, state: { from: "/profile" } });
+        return;
+      }
+
       console.error("Profile update error:", err);
 
       setError(

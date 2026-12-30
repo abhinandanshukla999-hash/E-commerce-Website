@@ -1,7 +1,7 @@
 const User = require("../Modules/register");
 const Cart = require("../Modules/cart");
 const bcrypt = require("bcrypt");
-const { setUser } = require("../Services/auth");
+const { setUser, deleteSession } = require("../Services/auth");
 const { v4: uuid } = require("uuid");
 
 const getCookieOptions = () => {
@@ -127,6 +127,20 @@ const login = async (req, res) => {
   }
 };
 
+// logout user
+const logout = async (req, res) => {
+  const sessionId = req.cookies?.sessionID;
+  if (sessionId) {
+    deleteSession(sessionId);
+  }
+  const { maxAge: _maxAge, ...clearOpts } = getCookieOptions();
+  res.clearCookie("sessionID", clearOpts);
+  return res.status(200).json({
+    success: true,
+    message: "Logged out successfully",
+  });
+};
+
 // get active user profile
 const getProfile = async (req, res) => {
   try {
@@ -157,6 +171,11 @@ const deleteUser = async (req, res) => {
     const userId = req.user._id;
     await Cart.deleteOne({ userId });
     await User.deleteOne({ _id: userId });
+    if (req.sessionId) {
+      deleteSession(req.sessionId);
+    }
+    const { maxAge: _maxAge, ...clearOpts } = getCookieOptions();
+    res.clearCookie("sessionID", clearOpts);
 
     return res.status(200).json({
       success: true,
@@ -273,4 +292,4 @@ const updateUser = async (req, res) => {
   }
 };
 
-module.exports = { login, registerUser, getProfile, updateUser, deleteUser };
+module.exports = { login, logout, registerUser, getProfile, updateUser, deleteUser };

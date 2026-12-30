@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   Package,
@@ -19,6 +19,7 @@ const formatPrice = (price) =>
   }).format(price || 0);
 
 export default function Orders() {
+  const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -33,6 +34,11 @@ export default function Orders() {
         setOrders(response.data.orders || []);
 
       } catch (err) {
+        if (err.response?.status === 401 || err.response?.status === 403) {
+          navigate("/login", { replace: true, state: { from: "/orders" } });
+          return;
+        }
+
         console.error(err);
 
         setError(
@@ -46,7 +52,7 @@ export default function Orders() {
     };
 
     fetchOrders();
-  }, []);
+  }, [navigate]);
 
   if (loading) {
     return (

@@ -1,11 +1,13 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LoaderCircle, ShoppingBag } from "lucide-react";
 import api from "../Services/api";
 
-export default function Login() {
+export default function Login({ onLoginSuccess }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from || "/";
 
   const [form, setForm] = useState({
     email: "",
@@ -29,13 +31,13 @@ export default function Login() {
       setLoading(true);
       setError("");
 
-      const response = await api.post("/login", form);
+      await api.post("/login", form);
 
-      console.log("Login response:", response.data);
+      if (onLoginSuccess) {
+        await onLoginSuccess();
+      }
 
-       
-
-      navigate("/");
+      navigate(redirectTo, { replace: true });
 
     } catch (err) {
       console.error("Login error:", err);

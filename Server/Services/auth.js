@@ -1,31 +1,17 @@
-const map=new Map();
+const map = new Map();
 
-function setUser(id,user){
-    map.set(id,user);
-
+function setUser(id, user) {
+  map.set(id, {
+    _id: user._id ? user._id.toString() : String(user),
+  });
 }
-function getUser(id){
-    return map.get(id);
 
+function getUser(id) {
+  return id ? map.get(id) || null : null;
 }
-module.exports={setUser,getUser};
 
-// const { redis } = require("./redis");
+function deleteSession(id) {
+  if (id) map.delete(id);
+}
 
-// async function setUser(id, user) {
-//     await redis.set(
-//         `session:${id}`,
-//         JSON.stringify({
-//             userId: user._id.toString()
-//         }),
-//         { EX: 60 * 60 * 24 }
-//     );
-// }
-
-// async function getUser(id) {
-//     const data = await redis.get(`session:${id}`);
-
-//     return data ? JSON.parse(data) : null;
-// }
-
-// module.exports = { setUser, getUser };
+module.exports = { setUser, getUser, deleteSession };

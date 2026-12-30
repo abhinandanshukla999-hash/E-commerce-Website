@@ -85,6 +85,16 @@ export default function Checkout({ onOrderPlaced }) {
           api.get("/user/getCart")
         ]);
 
+        const isUnauth = (result) =>
+          result.status === "rejected" &&
+          (result.reason?.response?.status === 401 ||
+            result.reason?.response?.status === 403);
+
+        if (isUnauth(profileResult) || isUnauth(cartResult)) {
+          navigate("/login", { replace: true, state: { from: "/checkout" } });
+          return;
+        }
+
         let profileUser = {};
         if (profileResult.status === "fulfilled") {
           profileUser =
@@ -122,13 +132,9 @@ export default function Checkout({ onOrderPlaced }) {
           setSelectedLocationId("profile");
         }
 
-        const isDefaultAccount =
-          profileUser.email === "guest@local.store" ||
-          profileUser.name === "Guest User";
-
         setDelivery({
-          name: isDefaultAccount ? "" : profileUser.name || "",
-          email: isDefaultAccount ? "" : profileUser.email || "",
+          name: profileUser.name || "",
+          email: profileUser.email || "",
           phone: profileUser.phone || "",
           address: profileAddress,
           city: profileUser.city || "",
@@ -267,6 +273,11 @@ export default function Checkout({ onOrderPlaced }) {
       setCart([]);
       onOrderPlaced?.();
     } catch (err) {
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        navigate("/login", { replace: true, state: { from: "/checkout" } });
+        return;
+      }
+
       console.error("PLACE ORDER ERROR:", err);
       setError(
         err.response?.data?.message ||

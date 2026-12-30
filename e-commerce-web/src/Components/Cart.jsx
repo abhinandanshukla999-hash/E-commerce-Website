@@ -83,6 +83,11 @@ export default function Cart({ onCartChange }) {
       onCartChange?.(normalized);
 
     } catch (err) {
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        navigate("/login", { replace: true, state: { from: "/cart" } });
+        return;
+      }
+
       console.error("FETCH CART ERROR:", err);
 
       setError(
@@ -124,6 +129,11 @@ export default function Cart({ onCartChange }) {
       }
 
     } catch (err) {
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        navigate("/login", { replace: true, state: { from: "/cart" } });
+        return;
+      }
+
       console.error("UPDATE ERROR:", err);
 
       setError(
@@ -149,6 +159,11 @@ export default function Cart({ onCartChange }) {
       await fetchCart();
 
     } catch (err) {
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        navigate("/login", { replace: true, state: { from: "/cart" } });
+        return;
+      }
+
       console.error("REMOVE ERROR:", err);
 
       setError(

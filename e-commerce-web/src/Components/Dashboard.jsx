@@ -1,34 +1,7 @@
-import { useEffect, useState } from "react";
 import { ArrowRight, Truck, ShieldCheck, RefreshCw, Sparkles } from "lucide-react";
 import Products from "./Products";
-import api from "../Services/api";
 
-export default function Dashboard({ search, onAddToCart, onBuyNow }) {
-  const [userName, setUserName] = useState("");
-
-  useEffect(() => {
-    let active = true;
-
-    const loadUser = async () => {
-      try {
-        const response = await api.get("/user/profile");
-        const user = response.data?.user || response.data;
-        const name = user?.name || user?.username || "";
-        if (active && name && name !== "Guest User" && user?.email !== "guest@local.store") {
-          setUserName(name);
-        }
-      } catch {
-        // Ignore profile load errors on home screen
-      }
-    };
-
-    loadUser();
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
+export default function Dashboard({ search, userName = "", onAddToCart, onBuyNow }) {
   const welcomeText = userName
     ? `Welcome back, ${userName}!`
     : "Welcome to our store!";

@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { LoaderCircle } from "lucide-react";
 import api from "../Services/api";
 
-export default function Signup() {
+export default function Signup({ onSignupSuccess }) {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -32,15 +32,17 @@ export default function Signup() {
       setError("");
       setSuccess("");
 
-      const response = await api.post("/register", form);
-
-      console.log("Registration:", response.data);
+      await api.post("/register", form);
 
       setSuccess("Account created successfully!");
 
+      if (onSignupSuccess) {
+        await onSignupSuccess();
+      }
+
       setTimeout(() => {
-        navigate("/login");
-      }, 1200);
+        navigate("/");
+      }, 900);
 
     } catch (err) {
       console.error(err);

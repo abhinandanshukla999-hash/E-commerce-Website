@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const {
   login,
+  logout,
   registerUser,
   getProfile,
   updateUser,
@@ -18,6 +19,7 @@ const { placeOrder, getMyOrders } = require("../Controllers/orderController");
 
 router.post("/register", registerUser);
 router.post("/login", login);
+router.post("/logout", logout);
 
 router.get("/user/profile", authMiddleware, getProfile);
 router.put("/user/profileUpdate", authMiddleware, updateUser);
